@@ -1,0 +1,11 @@
+{
+  "name": "gnavi-band9-vela",
+  "version": "2.2.2",
+  "description": "Gnavi Vector Map QuickApp for Xiaomi Smart Band 9 (Vela OS 192x490)",
+  "scripts": {
+    "build": "aiot-toolkit build",
+    "release": "aiot-toolkit build --sign release",
+    "watch": "aiot-toolkit watch"
+  },
+  "devDependencies": {}
+}

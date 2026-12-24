@@ -1,0 +1,30 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+group = 'com.internal.gnav.wearbridge'
+version = '1.0.0'
+
+android {
+  namespace "com.internal.gnav.wearbridge"
+  compileSdkVersion safeExtGet("compileSdkVersion", 34)
+
+  defaultConfig {
+    minSdkVersion safeExtGet("minSdkVersion", 23)
+    targetSdkVersion safeExtGet("targetSdkVersion", 34)
+  }
+}
+
+dependencies {
+  implementation project(':expo-modules-core')
+  implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:${getKotlinVersion()}"
+  // Tự động nạp xms-wearable-lib.aar nếu người dùng đặt vào thư mục libs
+  compileOnly fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+}
+
+def safeExtGet(prop, fallback) {
+  rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+}
+
+def getKotlinVersion() {
+  safeExtGet("kotlinVersion", "1.9.24")
+}

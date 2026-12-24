@@ -1,0 +1,10 @@
+.venv/
+.chrome-profile/
+__pycache__/
+*.pyc
+*.xlsx
+*.xls
+*.csv
+.tmp_downloads/
+
+node_modules/

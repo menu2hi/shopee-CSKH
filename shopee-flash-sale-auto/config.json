@@ -1,0 +1,12 @@
+{
+  "source_url": "https://banhang.shopee.vn/portal/marketing/shop-flash-sale/create?from=540096760197307",
+  "cdp_url": "http://localhost:9222",
+  "default_qty": 2,
+  "target_date": "today",
+  "time_slots": ["12:00:00 - 15:00:00"],
+  "auto_disable_low_stock": true,
+  "auto_confirm": true,
+  "exclude_products": [],
+  "exclude_variants": [],
+  "step_delay_ms": 2000
+}

@@ -1,0 +1,371 @@
+<template>
+  <div class="root">
+    <canvas id="mapCanvas" class="map-canvas" onclick="onCanvasTap"></canvas>
+    <div class="status-dot {{ connected ? 'dot-ok' : 'dot-wait' }}" onclick="openPairPage">
+      <text class="pin-tag">{{ statusLabel }}</text>
+    </div>
+  </div>
+</template>
+
+<script>
+import interconnect from '@system.interconnect';
+import fetch from '@system.fetch';
+import vibrator from '@system.vibrator';
+import brightness from '@system.brightness';
+import storage from '@system.storage';
+import router from '@system.router';
+import { renderNavigationCanvas } from '../../common/mapRenderer';
+
+function getNowHHMM() {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+export default {
+  private: {
+    connected: false,
+    statusLabel: 'PIN 8899',
+    pinCode: '8899',
+    relayUrl: 'http://127.0.0.1:18990',
+    lastSeq: -1,
+    lastTapTime: 0,
+    isDimmedBySaver: false,
+    currentFrame: {
+      seq: 0,
+      nav: 1,
+      dir: 'left',
+      dist: '120 m',
+      distM: 120,
+      st: 'Lê Thánh Tôn',
+      spd: 34,
+      lim: 50,
+      cam: 350,
+      time: '14:38',
+      eta: '14:48 · 3.2 km',
+      wrist: 'normal',
+      zoomM: 210,
+      pts: [
+        [0, 55],
+        [0, 0],
+        [0, -120],
+        [-80, -120]
+      ],
+      cams: [[0, -95]],
+      cfg: {
+        time: 1,
+        eta: 0,
+        spd: 1,
+        cam: 1,
+        briMode: 'watch',
+        bri: 70,
+        saver: 0,
+        font: 0,
+        warnM: 200
+      },
+      vib: 0
+    }
+  },
+
+  onInit() {
+    this.ctx = null;
+    this.pollTimer = null;
+    this.demoTimer = null;
+    this.loadSavedConfig();
+    this.setupInterconnect();
+  },
+
+  onReady() {
+    this.keepAwake(true);
+    this.initCanvasAndDraw();
+  },
+
+  onShow() {
+    const g = this.$app && this.$app.$def ? this.$app.$def.globalData : null;
+    if (g) {
+      if (g.pinCode) this.pinCode = g.pinCode;
+      if (g.relayUrl) this.relayUrl = g.relayUrl;
+      this.statusLabel = g.demoMode ? 'DEMO' : `PIN ${this.pinCode}`;
+
+      if (g.demoMode) {
+        this.startOnWatchDemo();
+      } else {
+        this.stopOnWatchDemo();
+      }
+    }
+
+    this.initCanvasAndDraw();
+    this.startRelayPolling();
+  },
+
+  onHide() {
+    this.stopRelayPolling();
+  },
+
+  onDestroy() {
+    this.stopRelayPolling();
+    this.stopOnWatchDemo();
+    this.keepAwake(false);
+  },
+
+  keepAwake(enable) {
+    try {
+      brightness.setKeepScreenOn({
+        keepScreenOn: !!enable
+      });
+    } catch (e) {}
+  },
+
+  loadSavedConfig() {
+    try {
+      storage.get({
+        key: 'gnavi_pair_cfg',
+        success: (val) => {
+          if (!val) return;
+          try {
+            const parsed = JSON.parse(val);
+            if (parsed.pinCode) this.pinCode = parsed.pinCode;
+            if (parsed.relayUrl) this.relayUrl = parsed.relayUrl;
+            this.statusLabel = `PIN ${this.pinCode}`;
+            if (this.$app && this.$app.$def) {
+              this.$app.$def.globalData.pinCode = this.pinCode;
+              this.$app.$def.globalData.relayUrl = this.relayUrl;
+            }
+          } catch (err) {}
+        }
+      });
+    } catch (e) {}
+  },
+
+  setupInterconnect() {
+    try {
+      this.conn = interconnect.instance();
+      this.conn.onopen = () => {
+        this.connected = true;
+        this.statusLabel = 'BLE OK';
+      };
+      this.conn.onclose = () => {
+        this.connected = false;
+      };
+      this.conn.onmessage = (evt) => {
+        if (evt && evt.data) {
+          this.connected = true;
+          this.statusLabel = 'BLE OK';
+          this.handleIncomingPayload(evt.data);
+        }
+      };
+    } catch (e) {
+      console.log('Interconnect init skipped:', e);
+    }
+  },
+
+  initCanvasAndDraw() {
+    try {
+      const el = this.$element('mapCanvas');
+      if (el) {
+        this.ctx = el.getContext('2d');
+        this.currentFrame.time = getNowHHMM();
+        renderNavigationCanvas(this.ctx, this.currentFrame);
+      }
+    } catch (e) {
+      console.log('Canvas error:', e);
+    }
+  },
+
+  startRelayPolling() {
+    this.stopRelayPolling();
+    this.pollTimer = setInterval(() => {
+      const g = this.$app && this.$app.$def ? this.$app.$def.globalData : null;
+      if (g && g.demoMode) return;
+      if (!this.relayUrl) return;
+
+      const cleanBase = this.relayUrl.replace(/\/+$/, '');
+      const targetUrl = `${cleanBase}/room/${this.pinCode}`;
+
+      try {
+        fetch.fetch({
+          url: targetUrl,
+          method: 'GET',
+          success: (res) => {
+            if (res && res.code === 200 && res.data) {
+              this.connected = true;
+              this.statusLabel = 'LIVE';
+              this.handleIncomingPayload(res.data);
+            }
+          },
+          fail: () => {}
+        });
+      } catch (e) {}
+    }, 1000);
+  },
+
+  stopRelayPolling() {
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer);
+      this.pollTimer = null;
+    }
+  },
+
+  handleIncomingPayload(rawData) {
+    let parsed = rawData;
+    if (typeof rawData === 'string') {
+      try {
+        parsed = JSON.parse(rawData);
+      } catch (e) {
+        return;
+      }
+    }
+    if (!parsed || typeof parsed !== 'object') return;
+    if (typeof parsed.seq === 'number' && parsed.seq === this.lastSeq) {
+      return;
+    }
+
+    if (typeof parsed.seq === 'number') {
+      this.lastSeq = parsed.seq;
+    }
+
+    parsed.time = parsed.time || getNowHHMM();
+    this.currentFrame = Object.assign({}, this.currentFrame, parsed);
+
+    if (this.ctx) {
+      renderNavigationCanvas(this.ctx, this.currentFrame);
+    }
+
+    this.applyHardwareFeedback(this.currentFrame);
+  },
+
+  applyHardwareFeedback(frame) {
+    // 1. Rung cổ tay theo lệnh từ điện thoại
+    if (frame.vib && frame.vib > 0) {
+      this.vibratePulses(frame.vib);
+    }
+
+    // 2. Điều chỉnh độ sáng & Tiết kiệm pin
+    const cfg = frame.cfg || {};
+    const warnM = cfg.warnM || 200;
+    const isNearTurn = typeof frame.distM === 'number' && frame.distM <= warnM;
+    const isOverspeed = frame.lim > 0 && frame.spd > frame.lim + 3;
+    const isNearCam = frame.cam && frame.cam <= 300;
+
+    try {
+      if (cfg.saver === 1 && !isNearTurn && !isOverspeed && !isNearCam) {
+        if (!this.isDimmedBySaver) {
+          this.isDimmedBySaver = true;
+          brightness.setValue({ value: 28 });
+        }
+      } else {
+        if (this.isDimmedBySaver || cfg.briMode === 'manual') {
+          this.isDimmedBySaver = false;
+          const pct = cfg.briMode === 'manual' ? cfg.bri || 70 : 85;
+          const val255 = Math.max(30, Math.min(255, Math.round((pct / 100) * 255)));
+          brightness.setValue({ value: val255 });
+        }
+      }
+    } catch (e) {}
+  },
+
+  vibratePulses(count) {
+    const c = Math.max(1, Math.min(3, Number(count) || 1));
+    try {
+      vibrator.start({
+        duration: 240,
+        interval: 170,
+        count: c
+      });
+    } catch (e) {}
+  },
+
+  startOnWatchDemo() {
+    this.stopOnWatchDemo();
+    let d = 220;
+    this.demoTimer = setInterval(() => {
+      d -= 15;
+      if (d < 0) d = 220;
+
+      const demoFrame = Object.assign({}, this.currentFrame, {
+        distM: d,
+        dist: `${d} m`,
+        spd: d < 50 ? 24 : 38,
+        time: getNowHHMM(),
+        pts: [
+          [0, 55],
+          [0, 0],
+          [0, -Math.max(12, d)],
+          [-80, -Math.max(12, d)]
+        ],
+        cams: d > 80 ? [[0, -Math.max(20, d - 40)]] : [],
+        vib: d === 190 ? 1 : d === 25 ? 2 : 0
+      });
+
+      this.currentFrame = demoFrame;
+      if (this.ctx) {
+        renderNavigationCanvas(this.ctx, this.currentFrame);
+      }
+      if (demoFrame.vib > 0) {
+        this.vibratePulses(demoFrame.vib);
+      }
+    }, 900);
+  },
+
+  stopOnWatchDemo() {
+    if (this.demoTimer) {
+      clearInterval(this.demoTimer);
+      this.demoTimer = null;
+    }
+  },
+
+  onCanvasTap() {
+    const now = Date.now();
+    if (now - this.lastTapTime < 420) {
+      this.openPairPage();
+    }
+    this.lastTapTime = now;
+  },
+
+  openPairPage() {
+    router.push({
+      uri: 'pages/pair'
+    });
+  }
+};
+</script>
+
+<style>
+.root {
+  width: 192px;
+  height: 490px;
+  background-color: #000000;
+  position: relative;
+}
+
+.map-canvas {
+  width: 192px;
+  height: 490px;
+}
+
+.status-dot {
+  position: absolute;
+  top: 42px;
+  right: 12px;
+  padding-left: 8px;
+  padding-right: 8px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  border-radius: 10px;
+}
+
+.dot-ok {
+  background-color: rgba(22, 163, 74, 0.85);
+}
+
+.dot-wait {
+  background-color: rgba(39, 39, 42, 0.85);
+}
+
+.pin-tag {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+}
+</style>

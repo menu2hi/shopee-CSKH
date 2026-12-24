@@ -1,0 +1,38 @@
+{
+  "package": "com.internal.gnav",
+  "name": "Gnavi",
+  "versionName": "2.2.2",
+  "versionCode": 222,
+  "minPlatformVersion": 1000,
+  "icon": "/common/logo.png",
+  "deviceTypeList": [
+    "watch"
+  ],
+  "features": [
+    { "name": "system.interconnect" },
+    { "name": "system.fetch" },
+    { "name": "system.vibrator" },
+    { "name": "system.brightness" },
+    { "name": "system.storage" },
+    { "name": "system.router" }
+  ],
+  "permissions": [
+    { "name": "system.interconnect" },
+    { "name": "system.fetch" }
+  ],
+  "config": {
+    "designWidth": 192,
+    "logLevel": "log"
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index": {
+        "component": "index"
+      },
+      "pages/pair": {
+        "component": "pair"
+      }
+    }
+  }
+}

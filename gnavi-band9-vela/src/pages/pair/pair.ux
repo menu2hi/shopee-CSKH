@@ -1,0 +1,196 @@
+<template>
+  <div class="page">
+    <text class="title">Gnavi 222</text>
+    <text class="sub">Mã ghép đôi điện thoại</text>
+
+    <div class="pin-row">
+      <div class="step-btn" onclick="changePin(-1)">
+        <text class="step-txt">-</text>
+      </div>
+      <text class="pin-val">{{ pinCode }}</text>
+      <div class="step-btn" onclick="changePin(1)">
+        <text class="step-txt">+</text>
+      </div>
+    </div>
+
+    <div class="action-btn {{ demoMode ? 'btn-active' : 'btn-dark' }}" onclick="toggleDemo">
+      <text class="btn-txt">{{ demoMode ? 'Tắt Demo Bản đồ' : 'Chạy Demo Bản đồ' }}</text>
+    </div>
+
+    <div class="action-btn btn-dark" onclick="cyclePresetUrl">
+      <text class="btn-txt">Đổi chế độ Relay</text>
+    </div>
+    <text class="url-hint">{{ relayShort }}</text>
+
+    <div class="action-btn btn-blue" onclick="saveAndBack">
+      <text class="btn-txt">Lưu & Mở Bản đồ</text>
+    </div>
+  </div>
+</template>
+
+<script>
+import storage from '@system.storage';
+import router from '@system.router';
+import vibrator from '@system.vibrator';
+
+// Nếu bạn deploy Cloudflare Worker để đi ngoài đường 4G/5G, dán URL của bạn vào dòng đầu tiên dưới đây trước khi build .rpk:
+const CUSTOM_CLOUD_RELAY_URL = 'https://gnav-vela-relay.your-subdomain.workers.dev';
+
+const RELAY_PRESETS = [
+  { label: 'Cloud Relay (4G/5G)', url: CUSTOM_CLOUD_RELAY_URL },
+  { label: 'LAN Wi-Fi (.1.100)', url: 'http://192.168.1.100:18990' },
+  { label: 'Hotspot Android (.43.1)', url: 'http://192.168.43.1:18990' },
+  { label: 'Local Phone (127.0.0.1)', url: 'http://127.0.0.1:18990' }
+];
+
+export default {
+  private: {
+    pinCode: '8899',
+    relayUrl: 'http://127.0.0.1:18990',
+    relayShort: '127.0.0.1:18990',
+    presetIdx: 0,
+    demoMode: false
+  },
+
+  onInit() {
+    const g = this.$app && this.$app.$def ? this.$app.$def.globalData : null;
+    if (g) {
+      this.pinCode = g.pinCode || '8899';
+      this.relayUrl = g.relayUrl || 'http://127.0.0.1:18990';
+      this.demoMode = !!g.demoMode;
+      this.relayShort = this.relayUrl.replace(/^https?:\/\//, '');
+    }
+  },
+
+  changePin(delta) {
+    let num = parseInt(this.pinCode, 10) || 8899;
+    num += delta;
+    if (num < 1000) num = 9999;
+    if (num > 9999) num = 1000;
+    this.pinCode = String(num);
+  },
+
+  toggleDemo() {
+    this.demoMode = !this.demoMode;
+    try {
+      vibrator.start({ duration: 150, interval: 100, count: 1 });
+    } catch (e) {}
+  },
+
+  cyclePresetUrl() {
+    this.presetIdx = (this.presetIdx + 1) % RELAY_PRESETS.length;
+    this.relayUrl = RELAY_PRESETS[this.presetIdx].url;
+    this.relayShort = RELAY_PRESETS[this.presetIdx].label;
+  },
+
+  saveAndBack() {
+    if (this.$app && this.$app.$def) {
+      this.$app.$def.globalData.pinCode = this.pinCode;
+      this.$app.$def.globalData.relayUrl = this.relayUrl;
+      this.$app.$def.globalData.demoMode = this.demoMode;
+    }
+
+    try {
+      storage.set({
+        key: 'gnavi_pair_cfg',
+        value: JSON.stringify({
+          pinCode: this.pinCode,
+          relayUrl: this.relayUrl
+        })
+      });
+    } catch (e) {}
+
+    router.back();
+  }
+};
+</script>
+
+<style>
+.page {
+  width: 192px;
+  height: 490px;
+  background-color: #000000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.title {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.sub {
+  color: #a1a1aa;
+  font-size: 12px;
+  margin-top: 4px;
+  margin-bottom: 12px;
+}
+
+.pin-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.step-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  background-color: #27272a;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-txt {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.pin-val {
+  color: #fde047;
+  font-size: 24px;
+  font-weight: bold;
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+.action-btn {
+  width: 164px;
+  height: 42px;
+  border-radius: 21px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.btn-dark {
+  background-color: #1f1f24;
+}
+
+.btn-active {
+  background-color: #16a34a;
+}
+
+.btn-blue {
+  background-color: #2563eb;
+  margin-top: 14px;
+}
+
+.btn-txt {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.url-hint {
+  color: #93c5fd;
+  font-size: 11px;
+  margin-top: 4px;
+}
+</style>
