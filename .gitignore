@@ -8,3 +8,6 @@ __pycache__/
 .tmp_downloads/
 
 node_modules/
+
+.chrome-profile-watcher/
+watcher/watcher_state.json
