@@ -8,6 +8,7 @@
 > - **Từ cấm tuyệt đối (tránh vi phạm Shopee):** KHÔNG dùng từ `"hủy"` đơn, KHÔNG dùng từ `"liên hệ"` (hay các từ tương tự gợi nhắc đến giao dịch ngoài), và KHÔNG điều phối giao dịch ra ngoài Shopee (không xin SĐT/Zalo/link ngoài).
 > - **Không giục khách mua:** KHÔNG nhắn các câu thúc ép/mời đặt hàng như `"Anh đặt hàng giúp em nha"`, tránh khiến khách cảm thấy bị thúc ép khó chịu.
 > - **Luôn là bên nhắn cuối cùng:** Khi khách đã xong câu hỏi / cảm ơn / không còn thắc mắc gì thêm, luôn nhắn chốt `"Dạ"` (hoặc `"Dạ vâng ạ"`) để giữ shop luôn là bên phản hồi cuối cùng.
+- **Không tự đoán / tự ý giải quyết:** Nếu **không chắc chắn về chất liệu mặt trong / lớp lót** hoặc gặp ca khiếu nại / giao nhầm màu / sai đơn, **KHÔNG tự trả lời** — để lại hỏi ý kiến chủ shop trước.
 
 ---
 
@@ -74,11 +75,11 @@
   - `Generos xin chào ạ`
   - `Dạ brand hướng đến nhu cầu ăn mặc trẻ trung cho anh em nên anh/chị không sợ trông bị già đâu ạ.`
 
-## 7. Đổi trả / Đổi size (trong 15 ngày) & Đổi size trong đơn hàng
-- **Khách ĐÃ NHẬN HÀNG hỏi đổi size:** Cứ nhắn luôn cho khách (không cần chờ duyệt):
+## 7. Đổi trả / Đổi size / Đổi màu (trong 15 ngày) & Đổi size trong đơn hàng
+- **Khách ĐÃ NHẬN HÀNG hỏi đổi size hoặc đổi màu:** Cứ nhắn luôn cho khách (không cần chờ duyệt):
   - `Generos xin chào ạ` *(nếu hôm nay chưa chào)*
-  - `Dạ shop có hỗ trợ đổi size ạ. Anh/chị đọc Thư Cảm Ơn và nhắn qua dòng thứ ba để shop hỗ trợ mình nhé!`
-  - **Cấm tuyệt đối:** Không nhắn `"hoàn hàng"`, `"hủy hàng"` (hoặc `"hủy"`), và không báo sẽ tự nhận liên hệ hoàn hàng hay đổi size giúp khách. Chỉ hướng dẫn khách đọc Thư Cảm Ơn và nhắn qua dòng thứ ba.
+  - `Dạ shop có hỗ trợ đổi [size/màu] ạ. Anh/chị đọc Thư Cảm Ơn và nhắn qua dòng thứ ba để shop hỗ trợ mình nhé!`
+  - **Cấm tuyệt đối:** Không nhắn `"hoàn hàng"`, `"hủy hàng"` (hoặc `"hủy"`), và không báo sẽ tự nhận liên hệ hoàn hàng hay đổi size/màu giúp khách. Chỉ hướng dẫn khách đọc Thư Cảm Ơn và nhắn qua dòng thứ ba.
 - **Đơn HÀNG CHƯA GỬI (chờ lấy hàng) muốn đổi size / đổi phân loại:** **TUYỆT ĐỐI KHÔNG tự ý nhắn xác nhận đổi size** — phải giữ nguyên, **báo cho chủ shop duyệt** trước rồi mới gửi tin xác nhận cho khách.
 
 ## 8. Đổi phân loại / Đổi địa chỉ sau khi đặt (KHÔNG dùng từ "hủy")
@@ -91,6 +92,7 @@
 
 ## 9. Hỏi chất liệu / Giao hàng chậm / Mã giảm giá
 - **Hỏi chất liệu:** `Generos xin chào ạ` / `Dạ mẫu này chất liệu [thành phần vải], mặc [thoáng mát / co giãn nhẹ / ít nhăn] anh/chị nhé ạ.`
+  - *(Lưu ý: **Không chắc chắn về chất liệu mặt trong / lớp lót** thì tuyệt đối không tự đoán — để lại hỏi ý kiến chủ shop trước).*
 - **Giao hàng chậm:** `Generos xin chào ạ` / `Dạ để em kiểm tra lại vận đơn của anh/chị với bên vận chuyển rồi báo lại anh/chị ngay nha ạ.`
 - **Mã giảm giá / Freeship:** `Generos xin chào ạ` / `Dạ anh/chị áp giúp em các mã giảm giá của shop và mã freeship của Shopee ở bước thanh toán để được giá tốt nhất nha ạ.`
 
